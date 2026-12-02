@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { LogOutIcon, ShoppingBagIcon, UserIcon } from 'lucide-react'
 import { useCart } from '@/components/cart/cart-provider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { supabase } from '@/lib/supabase'
 
 const navLinks = [
   { href: '/#shop', label: 'Shop' },
@@ -13,6 +15,14 @@ const navLinks = [
 
 export function SiteHeader() {
   const { itemCount, user, signOut } = useCart()
+  const [isAdmin, setIsAdmin] = useState(false)
+  useEffect(() => {
+    if (!user) {
+      setIsAdmin(false)
+      return
+    }
+    supabase.rpc('is_admin').then(({ data }) => setIsAdmin(data === true))
+  }, [user])
   const cartLabel =
     itemCount === 1 ? 'Cart, 1 item' : `Cart, ${itemCount} items`
 
@@ -20,6 +30,14 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:h-20 md:px-8">
         <nav aria-label="Primary" className="flex items-center gap-4 md:gap-8">
+          {isAdmin ? (
+            <Link
+              href="/admin"
+              className="text-xs font-medium tracking-[0.18em] text-burgundy uppercase md:text-[0.8rem]"
+            >
+              Admin
+            </Link>
+          ) : null}
           {navLinks.map((link) => (
             <Link
               key={link.href}
